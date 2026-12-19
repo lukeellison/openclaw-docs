@@ -38,8 +38,8 @@ checker's growth and build-variance allowances; the baseline itself may not exce
 325,000 B. Startup CSS is limited to one request. Each complete chat and New Session
 boot is limited to three CSS requests: the initial sheet, shared route styles,
 and the route's own sheet. Optional component styles stay with their lazy modules.
-CSS consolidation is bounded by the largest-sheet cap and fixed total CSS ceilings
-of 303,372 B gzip and 1,595,521 B raw. If the merge base already exceeds a ceiling,
+The performance report checks the largest sheet and total CSS, both raw and
+compressed. If the merge base already exceeds a ceiling,
 only 64 B of build variance is allowed. Startup CSS growth must stay below 1.5 KiB
 against the merge base; splitting files is not a byte reduction.
 The boot manifest retains reachable CSS imports even when extraction removes their
@@ -181,7 +181,7 @@ without blocking the frame; the application waits for that sheet before mounting
 and replaces the static children in the same task as its first render.
 
 This frame contains no saved conversation or interactive controls. Earlier display
-of a retained transcript is a separate [design proposal](/reference/control-ui-warm-transcript-design).
+of a retained transcript is a separate [design proposal](https://github.com/openclaw/openclaw/blob/main/contributing/reference/control-ui-warm-transcript-design.md).
 
 ### Measure cold HTTP delivery
 
