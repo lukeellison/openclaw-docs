@@ -242,7 +242,7 @@ failed.
     Runs the checks described in [Validation and activation](#validation-and-activation). A failure leaves the old Gateway serving.
   </Step>
   <Step title="Activate and verify">
-    Checks that the service Node can run the release, then points `<state>/git-install/openclaw` at it (a symlink, or a junction on Windows). The service and `openclaw` on PATH start through `<state>/git-install/openclaw-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending.
+    Checks that the service Node can run the release, then points `<state>/git-install/openclaw` at it (a symlink, or a junction on Windows). The service and `openclaw` on PATH start through `<state>/git-install/openclaw-launcher.mjs`. The next Gateway start loads the release and migrates state. With `--no-restart`, the release stays pending, however long that takes; `openclaw update repair` leaves it pending and points to `openclaw gateway start`.
   </Step>
   <Step title="Sync plugins">
     Syncs plugins to the channel: bundled for dev, npm or ClawHub for stable and beta. A normal update runs it from the new release after the restarted Gateway is ready and reloads changed plugins without a restart when possible. A schema-compatible downgrade runs it before the restart. When `already-current`, it restarts if plugins changed, unless `--no-restart` is set. Changed plugins run a fresh Doctor.
@@ -350,12 +350,19 @@ falls back to the swap above with a warning. If a dead updater left
 
 ### Local packaged overrides
 
-Package updates save local `dist` edits in a bundle under the state directory's
-`update-recovery/` folder. Remove it manually after you check the update. To
-replay trusted edits during the update:
+Release updates don't save or carry local `dist` edits. The edits stay in the
+previous release, which is removed after its retention window. Save them
+outside the installation before you update, then reapply them by hand after you
+verify the updated Gateway. Automatic rollback restores the previous release,
+not manual edits.
+
+On the first forward switch from a global package to dev,
+`--reapply-local-overrides` saves trusted edits in a bundle under the state
+directory's `update-recovery/` folder and replays them on the built Git
+worktree. Remove the bundle manually after you check the update:
 
 ```bash
-openclaw update --reapply-local-overrides
+openclaw update --channel dev --reapply-local-overrides
 ```
 
 Replay needs the new package's baseline to match. A conflict keeps the whole set
